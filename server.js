@@ -114,6 +114,12 @@ app.post('/api/register/options', async (req, res) => {
 
     let result = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
     let user = result.rows[0];
+    if (user && req.session.userId !== user.id) {
+      const registered = await pool.query('SELECT 1 FROM passkeys WHERE user_id = $1 LIMIT 1', [user.id]);
+      if (registered.rowCount) {
+        return res.status(403).json({ error: '이미 패스키가 있는 계정입니다. 먼저 해당 계정으로 로그인하세요.' });
+      }
+    }
     if (!user) {
       const id = randomUUID();
       result = await pool.query(
