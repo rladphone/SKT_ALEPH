@@ -144,7 +144,7 @@ app.post('/api/register/options', async (req, res) => {
       })),
       authenticatorSelection: {
         residentKey: 'preferred',
-        userVerification: 'preferred',
+        userVerification: 'required',
       },
     });
 
@@ -170,7 +170,7 @@ app.post('/api/register/verify', async (req, res) => {
       expectedChallenge: challenge,
       expectedOrigin: FRONTEND_ORIGIN,
       expectedRPID: RP_ID,
-      requireUserVerification: false,
+      requireUserVerification: true,
     });
     if (!verification.verified || !verification.registrationInfo) {
       return res.status(400).json({ error: '패스키 등록 검증에 실패했습니다.' });
@@ -214,7 +214,7 @@ app.post('/api/login/options', async (req, res) => {
         id: key.credential_id,
         transports: key.transports,
       })),
-      userVerification: 'preferred',
+      userVerification: 'required',
     });
     req.session.loginUserId = user.id;
     req.session.challenge = options.challenge;
